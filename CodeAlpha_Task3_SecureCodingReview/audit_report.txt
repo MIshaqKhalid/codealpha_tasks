@@ -1,0 +1,56 @@
+====================================================================
+SECURE CODE REVIEW REPORT — CodeAlpha Task 3
+Target : Task3_SecureCodingReview/sample_code/vulnerable_app.py
+Date   : 2026-03-31 20:13:48
+Findings: 8
+====================================================================
+
+[1] CRITICAL — Shell=True in subprocess (SC-003)
+    CWE      : CWE-78
+    Line 38: result = subprocess.run(f"ping -c 1 {host}", shell=True, capture_output=True)
+    Problem  : shell=True passes the command to the OS shell, enabling command injection if any part of the command includes user input.
+    Fix      : Use shell=False and pass a list: subprocess.run(['ping', host]).
+
+[2] CRITICAL — Use of pickle.loads() (SC-004)
+    CWE      : CWE-502
+    Line 45: return pickle.loads(session_data)
+    Problem  : Deserializing untrusted pickle data allows an attacker to execute arbitrary code.
+    Fix      : Never deserialize untrusted data. Use JSON or a safe schema-validated format.
+
+[3] CRITICAL — Use of eval() (SC-001)
+    CWE      : CWE-78
+    Line 78: return eval(data)  # ⚠️ eval() on untrusted input = RCE
+    Problem  : eval() executes arbitrary code from a string. If the input is user-controlled, this is Remote Code Execution (RCE).
+    Fix      : Remove eval(). Use ast.literal_eval() for safe literal parsing, or refactor logic.
+
+[4] HIGH — Hardcoded password/secret (SC-010)
+    CWE      : CWE-798
+    Line 25: DB_PASSWORD   = "admin123"          # ⚠️ Hardcoded credential
+    Problem  : Credentials or secrets embedded in source code can be extracted from repositories or binaries.
+    Fix      : Load secrets from environment variables (os.getenv) or a secrets manager.
+
+[5] HIGH — Hardcoded password/secret (SC-010)
+    CWE      : CWE-798
+    Line 27: API_KEY       = "sk-abc123xyz789"   # ⚠️ Hardcoded API key
+    Problem  : Credentials or secrets embedded in source code can be extracted from repositories or binaries.
+    Fix      : Load secrets from environment variables (os.getenv) or a secrets manager.
+
+[6] HIGH — MD5 hashing (SC-006)
+    CWE      : CWE-327
+    Line 51: return hashlib.md5(password.encode()).hexdigest()
+    Problem  : MD5 is cryptographically broken and should not be used for password hashing or integrity checks.
+    Fix      : Use bcrypt, argon2, or hashlib.sha256() with a salt. For passwords, use bcrypt.
+
+[7] HIGH — Insecure random for security (SC-008)
+    CWE      : CWE-338
+    Line 71: return str(random.randint(100000, 999999))
+    Problem  : random.random() / random.randint() are not cryptographically secure and are predictable.
+    Fix      : Use secrets.token_hex() or secrets.randbelow() for security-sensitive values.
+
+[8] MEDIUM — Debug mode enabled (SC-011)
+    CWE      : CWE-215
+    Line 74: DEBUG = True  # ⚠️ Debug mode left on in production
+    Problem  : DEBUG=True exposes stack traces, internal paths, and config details to end users.
+    Fix      : Set DEBUG=False in production. Use environment-based config.
+
+====================================================================
