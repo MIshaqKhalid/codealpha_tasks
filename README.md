@@ -7,7 +7,7 @@
 ![Cybersecurity](https://img.shields.io/badge/Domain-Cybersecurity-black?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-Completed-success?style=for-the-badge)
 
-### 👨‍💻 Developer: Ishaq  
+### 👨‍💻 Developer: Ishaq Khalid
 ### 📂 Repository Collection: CodeAlpha Internship Tasks
 
 </div>
